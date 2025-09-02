@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Banking App - Loan Factory System</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+
+        .header {
+            background: #2c3e50;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .content {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px;
+            padding: 30px;
+        }
+
+        .form-section {
+            flex: 1;
+            min-width: 300px;
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+        }
+
+        .result-section {
+            flex: 1;
+            min-width: 300px;
+            background: #fff;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #3498db;
+        }
+
+        .btn {
+            width: 100%;
+            background: #3498db;
+            color: white;
+            padding: 12px;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .btn:hover {
+            background: #2980b9;
+        }
+
+        .loan-card {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+
+        .loan-info {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin: 15px 0;
+        }
+
+        .info-item {
+            background: rgba(255,255,255,0.1);
+            padding: 8px;
+            border-radius: 4px;
+        }
+
+        .benefits {
+            background: rgba(255,255,255,0.1);
+            padding: 15px;
+            border-radius: 4px;
+            margin-top: 15px;
+        }
+
+        .benefits ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .benefits li {
+            padding: 3px 0;
+            padding-left: 20px;
+            position: relative;
+        }
+
+        .benefits li:before {
+            content: '✓';
+            position: absolute;
+            left: 0;
+            color: #2ecc71;
+            font-weight: bold;
+        }
+
+        .message {
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+        }
+
+        .success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .no-loan {
+            text-align: center;
+            color: #666;
+            padding: 40px 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏦 Banking Loan Factory System</h1>
+            <p>Object-Oriented Programming Project - Factory Design Pattern</p>
+        </div>
+
+        <div class="content">
+            <div class="form-section">
+                <h2>Loan Application Form</h2>
+                
+                <div id="message"></div>
+
+                <div class="form-group">
+                    <label for="name">Customer Name:</label>
+                    <input type="text" id="name" placeholder="Enter full name">
+                </div>
+
+                <div class="form-group">
+                    <label for="type">Loan Type:</label>
+                    <select id="type">
+                        <option value="">Select Loan Type</option>
+                        <option value="home">Home Loan</option>
+                        <option value="car">Car Loan</option>
+                        <option value="education">Education Loan</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="amount">Loan Amount ($):</label>
+                    <input type="number" id="amount" placeholder="e.g., 50000" min="1000">
+                </div>
+
+                <div class="form-group">
+                    <label for="income">Monthly Income ($):</label>
+                    <input type="number" id="income" placeholder="e.g., 5000" min="1000">
+                </div>
+
+                <button class="btn" onclick="createLoan()">Create Loan Application</button>
+            </div>
+
+            <div class="result-section">
+                <h2>Loan Application Result</h2>
+                <div id="result">
+                    <div class="no-loan">
+                        <h3>📋</h3>
+                        <p>No loan application created yet.</p>
+                        <p>Fill the form and click "Create Loan Application" to see results.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        console.log("Banking App Loaded - Factory Pattern Implementation");
+
+        // Base Loan Class
+        class Loan {
+            constructor(customerName, amount, income) {
+                this.customerName = customerName;
+                this.amount = Number(amount);
+                this.income = Number(income);
+                this.applicationId = this.generateApplicationId();
+                this.applicationDate = new Date().toLocaleDateString();
+                this.status = this.calculateEligibility();
+            }
+
+            generateApplicationId() {
+                return 'APP-' + Date.now() + '-' + Math.floor(Math.random() * 1000);
+            }
+
+            calculateEligibility() {
+                const annualIncome = this.income * 12;
+                const requiredIncome = this.amount * 0.25; // 25% of loan amount as annual income
+                return annualIncome >= requiredIncome ? 'APPROVED' : 'UNDER REVIEW';
+            }
+
+            calculateEMI() {
+                const monthlyRate = this.interestRate / 100 / 12;
+                const numberOfPayments = this.tenure * 12;
+                const emi = (this.amount * monthlyRate * Math.pow(1 + monthlyRate, numberOfPayments)) / 
+                           (Math.pow(1 + monthlyRate, numberOfPayments) - 1);
+                return Math.round(emi);
+            }
+
+            getLoanDetails() {
+                return {
+                    type: this.type,
+                    customerName: this.customerName,
+                    amount: this.amount,
+                    income: this.income,
+                    interestRate: this.interestRate,
+                    tenure: this.tenure,
+                    emi: this.calculateEMI(),
+                    applicationId: this.applicationId,
+                    applicationDate: this.applicationDate,
+                    status: this.status,
+                    benefits: this.benefits
+                };
+            }
+        }
+
+        // Home Loan Class
+        class HomeLoan extends Loan {
+            constructor(customerName, amount, income) {
+                super(customerName, amount, income);
+                this.type = 'Home Loan';
+                this.interestRate = 8.5;
+                this.tenure = 25; // years
+                this.benefits = [
+                    'Tax deduction up to $10,000 under Section 80C',
+                    'Additional tax benefit on interest payment',
+                    'Flexible repayment options up to 30 years',
+                    'Lower interest rates compared to other loans',
+                    'Property insurance coverage included'
+                ];
+            }
+        }
+
+        // Car Loan Class
+        class CarLoan extends Loan {
+            constructor(customerName, amount, income) {
+                super(customerName, amount, income);
+                this.type = 'Car Loan';
+                this.interestRate = 10.5;
+                this.tenure = 7; // years
+                this.benefits = [
+                    'Quick approval within 24 hours',
+                    'Up to 90% of car value as loan amount',
+                    'Flexible EMI options',
+                    'No prepayment penalty after 6 months',
+                    'Free vehicle insurance for first year'
+                ];
+            }
+        }
+
+        // Education Loan Class
+        class EducationLoan extends Loan {
+            constructor(customerName, amount, income) {
+                super(customerName, amount, income);
+                this.type = 'Education Loan';
+                this.interestRate = 9.5;
+                this.tenure = 15; // years
+                this.benefits = [
+                    'Interest subsidy during study period',
+                    'No EMI during course duration',
+                    'Tax benefits under Section 80E',
+                    'Covers tuition fees and living expenses',
+                    'Grace period of 1 year after course completion'
+                ];
+            }
+        }
+
+        // FACTORY PATTERN IMPLEMENTATION
+        class LoanFactory {
+            static createLoan(loanType, customerName, amount, income) {
+                console.log(`Factory: Creating ${loanType} loan for ${customerName}`);
+                
+                switch(loanType.toLowerCase()) {
+                    case 'home':
+                        return new HomeLoan(customerName, amount, income);
+                    case 'car':
+                        return new CarLoan(customerName, amount, income);
+                    case 'education':
+                        return new EducationLoan(customerName, amount, income);
+                    default:
+                        throw new Error('Unknown loan type: ' + loanType);
+                }
+            }
+
+            static getSupportedTypes() {
+                return ['home', 'car', 'education'];
+            }
+        }
+
+        // Function to show messages
+        function showMessage(text, type) {
+            const messageDiv = document.getElementById('message');
+            messageDiv.innerHTML = `<div class="message ${type}">${text}</div>`;
+            
+            // Auto hide after 3 seconds
+            setTimeout(() => {
+                messageDiv.innerHTML = '';
+            }, 3000);
+        }
+
+        // Function to display loan result
+        function displayLoanResult(loanDetails) {
+            const resultDiv = document.getElementById('result');
+            
+            resultDiv.innerHTML = `
+                <div class="loan-card">
+                    <h3>${loanDetails.type} - Application Created!</h3>
+                    
+                    <div class="loan-info">
+                        <div class="info-item">
+                            <strong>Customer:</strong><br>${loanDetails.customerName}
+                        </div>
+                        <div class="info-item">
+                            <strong>Application ID:</strong><br>${loanDetails.applicationId}
+                        </div>
+                        <div class="info-item">
+                            <strong>Loan Amount:</strong><br>$${loanDetails.amount.toLocaleString()}
+                        </div>
+                        <div class="info-item">
+                            <strong>Interest Rate:</strong><br>${loanDetails.interestRate}% per annum
+                        </div>
+                        <div class="info-item">
+                            <strong>Loan Tenure:</strong><br>${loanDetails.tenure} years
+                        </div>
+                        <div class="info-item">
+                            <strong>Monthly EMI:</strong><br>$${loanDetails.emi.toLocaleString()}
+                        </div>
+                        <div class="info-item">
+                            <strong>Application Date:</strong><br>${loanDetails.applicationDate}
+                        </div>
+                        <div class="info-item">
+                            <strong>Status:</strong><br>
+                            <span style="color: ${loanDetails.status === 'APPROVED' ? '#2ecc71' : '#f39c12'}">${loanDetails.status}</span>
+                        </div>
+                    </div>
+
+                    <div class="benefits">
+                        <h4>Key Benefits:</h4>
+                        <ul>
+                            ${loanDetails.benefits.map(benefit => `<li>${benefit}</li>`).join('')}
+                        </ul>
+                    </div>
+                </div>
+            `;
+        }
+
+        // MAIN FUNCTION - This is called when button is clicked
+        function createLoan() {
+            console.log("Create Loan button clicked!");
+            
+            // Get input values
+            const name = document.getElementById('name').value.trim();
+            const type = document.getElementById('type').value;
+            const amount = document.getElementById('amount').value;
+            const income = document.getElementById('income').value;
+
+            // Validate inputs
+            if (!name) {
+                showMessage('Please enter customer name', 'error');
+                return;
+            }
+            if (!type) {
+                showMessage('Please select loan type', 'error');
+                return;
+            }
+            if (!amount || amount < 1000) {
+                showMessage('Please enter valid loan amount (minimum $1,000)', 'error');
+                return;
+            }
+            if (!income || income < 1000) {
+                showMessage('Please enter valid monthly income (minimum $1,000)', 'error');
+                return;
+            }
+
+            try {
+                // Use Factory Pattern to create loan
+                console.log(`Creating loan: Type=${type}, Name=${name}, Amount=${amount}, Income=${income}`);
+                
+                const loan = LoanFactory.createLoan(type, name, amount, income);
+                const loanDetails = loan.getLoanDetails();
+                
+                console.log('Loan created successfully:', loanDetails);
+                
+                // Display result
+                displayLoanResult(loanDetails);
+                
+                // Show success message
+                showMessage(`${loanDetails.type} application created successfully! ID: ${loanDetails.applicationId}`, 'success');
+                
+            } catch (error) {
+                console.error('Error creating loan:', error);
+                showMessage('Error: ' + error.message, 'error');
+            }
+        }
+
+        // Test the factory when page loads
+        window.onload = function() {
+            console.log("Page loaded. Factory Pattern ready!");
+            console.log("Supported loan types:", LoanFactory.getSupportedTypes());
+        };
+    </script>
+</body>
+</html>
